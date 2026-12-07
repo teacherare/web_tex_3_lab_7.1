@@ -1,0 +1,44 @@
+
+// Faqat quyidagi beshta metod almashtiriladi.
+public function home()
+{
+    $profile = Profile::find(1);
+    $jami = Publication::count();
+    $scopus = Publication::where('indexed_database', 'like', '%Scopus%')->count();
+
+    return view('sahifalar.home', compact('profile', 'jami', 'scopus'));
+}
+
+public function experience()
+{
+    $experiences = Experience::orderByDesc('start_date')
+        ->orderByDesc('id')->get();
+    $mainExperiences = $experiences->where('category', 'main');
+    $additionalExperiences = $experiences->where('category', 'additional');
+
+    return view('sahifalar.experience', compact('mainExperiences', 'additionalExperiences'));
+}
+
+public function teaching()
+{
+    $teachings = Teaching::orderBy('subject_name')->orderBy('id')->get();
+    $mainTeachings = $teachings->where('category', 'main');
+    $additionalTeachings = $teachings->where('category', 'additional');
+
+    return view('sahifalar.teaching', compact('mainTeachings', 'additionalTeachings'));
+}
+
+public function other()
+{
+    $othersByCategory = Other::orderByDesc('event_date')
+        ->orderByDesc('id')->get()->groupBy('category');
+
+    return view('sahifalar.other', compact('othersByCategory'));
+}
+
+public function connection()
+{
+    $profile = Profile::find(1);
+
+    return view('sahifalar.connection', compact('profile'));
+}
